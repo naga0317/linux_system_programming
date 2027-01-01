@@ -42,3 +42,44 @@ readlink /proc/self/ns/pid
 readlink /proc/self/ns/net
 readlink /proc/self/ns/mnt
 readlink /proc/self/ns/uts
+
+Network namespace isolation
+Next, let's understand how Docker gives containers independent network stacks.
+
+Create a network namespace using:
+sudo unshare --net /bin/bash
+
+
+Inside the new shell:
+ip link show
+
+
+You will typically see only the loopback interface:
+1: lo: <LOOPBACK> mtu 65536 ...
+
+
+Bring it up:
+ip link set lo up
+
+
+Check interfaces:
+ip addr
+
+
+Exit:
+exit
+
+
+Your original host networking remains unchanged.
+
+This demonstrates how a container can have its own network stack.
+10. Common errors and troubleshooting
+Error	Possible reason
+unshare: Operation not permitted	Missing namespace creation privileges
+sethostname: Operation not permitted	Missing CAP_SYS_ADMIN in the relevant user namespace
+mount: permission denied	Insufficient mount privileges
+fork: Resource temporarily unavailable	Process or system resource limit
+ps shows unexpected processes	/proc not mounted correctly in the new PID namespace
+For the initial experiments, use:
+sudo ./basic_container
+
